@@ -1,12 +1,11 @@
 """
-ShukGEN v3 — Flask Backend Server
-Run: pip install flask flask-cors torch torchvision pillow scipy numpy
-Then: python server.py
-Open index.html in your browser.
+ShukGEN v3 — Flask Backend Server (Hugging Face Spaces Edition)
+Serves both the UI (index.html) and the API on port 7860.
+Model is auto-loaded from model.pt in the same directory at startup.
 """
 
 import io, base64, os, sys, traceback, threading, time, math
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
 try:
@@ -34,6 +33,17 @@ except ImportError:
 
 app = Flask(__name__)
 CORS(app)
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  SERVE FRONTEND  — index.html is served at the root URL
+# ─────────────────────────────────────────────────────────────────────────────
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+@app.route('/')
+def index():
+    return send_from_directory(BASE_DIR, 'index.html')
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  MODEL DEFINITION  (identical to new_gui.py)
@@ -374,7 +384,6 @@ STATE = {
     'orig_pil': None,
     'recon_pil': None,
     'styled_pils': [None] * 8,
-    # For latent walk
     'mu': None,
     'skips': None,
 }
@@ -544,13 +553,39 @@ def api_save_all():
                     'style_names': StyleTransformBank.STYLE_NAMES})
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+#  AUTO-LOAD MODEL ON STARTUP
+#  Place your model file as  model.pt  in the same directory as this script.
+#  It will be loaded automatically when the Space starts.
+# ─────────────────────────────────────────────────────────────────────────────
+
+MODEL_PATH = os.path.join(BASE_DIR, 'model.pt')
+
+def auto_load_model():
+    if os.path.isfile(MODEL_PATH):
+        print(f"  🔍  Found model.pt — loading...")
+        try:
+            model, image_size, cfg = load_model(MODEL_PATH, STATE['device'])
+            STATE['model']        = model
+            STATE['image_size']   = image_size
+            STATE['model_config'] = cfg
+            print(f"  ✅  Model loaded!  latent_dim={cfg['latent_dim']}  image_size={image_size}")
+        except Exception as e:
+            print(f"  ❌  Failed to auto-load model: {e}")
+            traceback.print_exc()
+    else:
+        print("  ⚠️   No model.pt found in app directory.")
+        print("       Upload model.pt to the Space repo and restart.")
+
+
 if __name__ == '__main__':
     print("╔══════════════════════════════════════════════════════╗")
-    print("║      ShukGEN v3 — Flask Backend  (port 7860)         ║")
+    print("║     ShukGEN v3 — HF Spaces Edition  (port 7860)     ║")
     print("╚══════════════════════════════════════════════════════╝")
     print(f"  PyTorch : {torch.__version__}")
     print(f"  Device  : {'GPU — ' + torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'}")
     print()
-    print("  Open index.html in your browser after starting this server.")
+    auto_load_model()
     print()
-    app.run(host='127.0.0.1', port=7860, debug=False)
+    # host=0.0.0.0 is REQUIRED for HF Spaces — do not change to 127.0.0.1
+    app.run(host='0.0.0.0', port=7860, debug=False)
