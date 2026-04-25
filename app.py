@@ -10,8 +10,10 @@ from flask_cors import CORS
 
 try:
     import numpy as np
-except ImportError:
-    sys.exit("❌  numpy not found. Run: pip install numpy")
+    print(f"  numpy {np.__version__} ✅")
+except ImportError as e:
+    print(f"❌  numpy not found: {e}")
+    raise
 
 try:
     from PIL import Image, ImageFilter, ImageEnhance, ImageDraw, ImageFont
@@ -559,11 +561,11 @@ def api_save_all():
 #  It will be loaded automatically when the Space starts.
 # ─────────────────────────────────────────────────────────────────────────────
 
-MODEL_PATH = os.path.join(BASE_DIR, 'shukgen_v3_final.pth')
+MODEL_PATH = os.path.join(BASE_DIR, 'model.pt')
 
 def auto_load_model():
     if os.path.isfile(MODEL_PATH):
-        print(f"  🔍  Found shukgen_v3_final.pth — loading...")
+        print(f"  🔍  Found model.pt — loading...")
         try:
             model, image_size, cfg = load_model(MODEL_PATH, STATE['device'])
             STATE['model']        = model
@@ -574,8 +576,8 @@ def auto_load_model():
             print(f"  ❌  Failed to auto-load model: {e}")
             traceback.print_exc()
     else:
-        print("  ⚠️   No shukgen_v3_final.pth found in app directory.")
-        print("       Upload shukgen_v3_final.pth to the Space repo and restart.")
+        print("  ⚠️   No model.pt found in app directory.")
+        print("       Upload model.pt to the Space repo and restart.")
 
 
 if __name__ == '__main__':
