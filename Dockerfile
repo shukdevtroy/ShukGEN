@@ -18,12 +18,8 @@ WORKDIR /app
 # Copy requirements first so Docker can cache the pip layer
 COPY requirements.txt .
 
-# Install CPU-only PyTorch + everything else
-RUN pip install --no-cache-dir \
-        torch==2.2.2+cpu \
-        torchvision==0.17.2+cpu \
-        --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r requirements.txt
+# Install ALL python deps in ONE pip call to avoid numpy conflicts
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy all app files (app.py, index.html, model.pt if present)
 COPY . .
