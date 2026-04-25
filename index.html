@@ -39,7 +39,7 @@
   --font-ui:   'DM Sans', sans-serif;
   --font-mono: 'Space Mono', monospace;
 
-  --server: http://127.0.0.1:7860;
+  --server: ;
 }
 
 /* LIGHT THEME */
@@ -486,7 +486,7 @@ input[type=range] {
         <div class="bar"></div><span>🔌 Server</span>
       </div>
       <div class="server-row">
-        <input id="server-url-input" type="text" value="http://127.0.0.1:7860" />
+        <input id="server-url-input" type="text" value="" />
         <button onclick="pingServer()">Connect</button>
       </div>
       <div id="server-status" class="label-muted">Not connected — start server.py first</div>
@@ -732,7 +732,7 @@ const STYLE_COLORS = ["#34D399","#C0392B","#8E44AD","#F59E0B","#EF4444","#F97316
 //  STATE
 // ═══════════════════════════════════════════════════════════
 const S = {
-  serverURL:   'http://127.0.0.1:7860',
+  serverURL:   '',
   modelLoaded: false,
   imageLoaded: false,
   generated:   false,
